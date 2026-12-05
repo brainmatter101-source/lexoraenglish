@@ -6,6 +6,9 @@
   <title>Lexora English Academy — 8-Week Cognitive English & AI Speaking Program</title>
   <meta name="description" content="මතක විද්‍යාව (The Pattern-Lock System) සහ දිනකට මිනිත්තු 15ක AI කථන පුහුණුකරු සමඟ සති 8න් ඉංග්‍රීසි කථන හැකියාව තහවුරු කරගන්න. 2027 ජනවාරි 21 නොමිලේ පැවැත්වෙන Masterclass සඳහා ලියාපදිංචි වන්න." />
 
+  <!-- Browser Tab Favicon (Uses your uploaded logo.png) -->
+  <link rel="icon" type="image/png" href="logo.png" />
+
   <!-- Google Fonts: Plus Jakarta Sans, Inter & Noto Sans Sinhala -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,95 +47,238 @@
   <style>
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 84px;
+      scroll-padding-top: 88px;
     }
     body {
       font-family: 'Inter', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', sans-serif;
       color: #0F172A;
       background-color: #FFFFFF;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    /* Smooth FAQ Chevron */
+
+    /* 1. Top Reading Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #B88A3B, #D4A95A);
+      z-index: 60;
+      transition: width 0.1s ease-out;
+    }
+
+    /* 2. Smooth Hero Entrance on Load */
+    @keyframes heroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero-enter {
+      opacity: 0;
+      animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-delay-1 { animation-delay: 0.08s; }
+    .hero-delay-2 { animation-delay: 0.16s; }
+    .hero-delay-3 { animation-delay: 0.24s; }
+    .hero-delay-4 { animation-delay: 0.32s; }
+
+    /* 3. Smooth Scroll Reveal with Springy Easing */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    /* 4. Interactive Sentence Skeleton Chip Pop */
+    @keyframes chipIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .chip-animate {
+      opacity: 0;
+      animation: chipIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 5. Tasteful Button Hover Sheen */
+    .btn-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-sheen::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-sheen:hover::after {
+      left: 160%;
+    }
+
+    /* 6. Interactive Card Lift */
+    .hover-lift {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.35s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-4px);
+    }
+
+    /* 7. Sliding Tab Indicator for Sentence Demo */
+    .tab-slider {
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 8. Modal Smooth Scale & Fade */
+    #reg-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #reg-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #reg-modal-card {
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #reg-modal.open #reg-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    /* 9. Smooth FAQ Details Animation */
     details summary::-webkit-details-marker {
       display: none;
     }
     details[open] .faq-chevron {
       transform: rotate(180deg);
     }
-    /* Subtle reveal animation */
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+    details[open] .faq-answer {
+      animation: heroFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
+
+    /* Accessibility: Respect reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-enter, .reveal, .chip-animate {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
   </style>
 </head>
 <body class="selection:bg-navy-900 selection:text-white">
 
-  <!-- 1. CLEAN STICKY HEADER -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
+  <!-- Top Reading Progress Line -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- 1. CLEAN STICKY HEADER WITH ACTUAL LEXORA LOGO -->
+  <header id="main-header" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-shadow duration-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
       <a href="#" class="flex items-center gap-3 group">
-        <svg class="w-9 h-9 flex-shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <!--
+          ACTUAL LOGO FILE: Upload "logo.png" to your GitHub root folder.
+          If your logo is wider (horizontal), you can change h-10 to h-11 or h-12.
+        -->
+        <img
+          src="logo.png"
+          alt="Lexora English Academy Logo"
+          class="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+          onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='block';"
+        />
+        <!-- Fallback crest shown only until logo.png is uploaded -->
+        <svg id="header-logo-fallback" style="display:none;" class="w-9 h-9 flex-shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <path d="M5 8L20 3L35 8V22C35 31 20 37 20 37C20 37 5 31 5 22V8Z" fill="#071A32" stroke="#B88A3B" stroke-width="2"/>
           <path d="M20 11V29M13 18H27" stroke="#D4A95A" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <div>
-          <span class="font-heading font-extrabold text-base sm:text-lg tracking-tight text-navy-900 block leading-none">LEXORA</span>
-          <span class="text-[11px] font-medium text-slate-500 tracking-wide">English Academy</span>
-        </div>
+
+        <!-- NOTE: Delete this <div> block if your logo.png already contains the text "Lexora English Academy" -->
+
       </a>
 
       <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-        <a href="#method" class="hover:text-navy-900 transition">ක්‍රමවේදය</a>
-        <a href="#ai-partner" class="hover:text-navy-900 transition">AI පුහුණුකරු</a>
-        <a href="#curriculum" class="hover:text-navy-900 transition">සති 8 සැලැස්ම</a>
-        <a href="#tuition" class="hover:text-navy-900 transition">පාඨමාලා ගාස්තු</a>
+        <a href="#method" class="hover:text-navy-900 transition-colors">ක්‍රමවේදය</a>
+        <a href="#ai-partner" class="hover:text-navy-900 transition-colors">AI පුහුණුකරු</a>
+        <a href="#curriculum" class="hover:text-navy-900 transition-colors">සති 8 සැලැස්ම</a>
+        <a href="#tuition" class="hover:text-navy-900 transition-colors">පාඨමාලා ගාස්තු</a>
       </nav>
 
-      <button onclick="openModal()" class="bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-lg transition shadow-sm">
-        නොමිලේ Masterclass →
+      <button onclick="openModal()" class="group btn-sheen bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-lg transition-all duration-300 shadow-sm hover:shadow-md inline-flex items-center gap-1.5">
+        <span>නොමිලේ Masterclass</span>
+        <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
       </button>
     </div>
   </header>
 
-  <!-- 2. HERO SECTION (Clean Editorial Split) -->
-  <section class="relative bg-surface border-b border-slate-200/80 py-14 sm:py-20 lg:py-24">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- 2. HERO SECTION -->
+  <section class="relative bg-surface border-b border-slate-200/80 py-14 sm:py-20 lg:py-24 overflow-hidden">
+    <!-- Subtle Ambient Background Glow (Clean, Non-Distracting) -->
+    <div class="pointer-events-none absolute -top-24 right-0 w-96 h-96 bg-gold-400/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
 
-        <!-- Left: Sharp Value Proposition -->
+        <!-- Left: Value Proposition -->
         <div class="lg:col-span-7">
-          <div class="inline-flex items-center gap-2 text-xs font-semibold text-gold-600 bg-gold-50 border border-gold-100 px-3.5 py-1.5 rounded-full mb-6">
-            <span class="w-1.5 h-1.5 rounded-full bg-gold-500"></span>
+          <div class="hero-enter inline-flex items-center gap-2 text-xs font-semibold text-gold-600 bg-gold-50 border border-gold-100 px-3.5 py-1.5 rounded-full mb-6">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-gold-500"></span>
+            </span>
             2027 ජනවාරි කණ්ඩායම • Post-A/L, විශ්වවිද්‍යාල සහ රැකියා අපේක්ෂිතයන් සඳහා
           </div>
 
-          <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] leading-[1.22] text-navy-900 tracking-tight mb-5">
+          <h1 class="hero-enter hero-delay-1 font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] leading-[1.22] text-navy-900 tracking-tight mb-5">
             වසර 13ක් ඉංග්‍රීසි ඉගෙන ගෙනත් කතා කරද්දී වචන හිරවෙනවාද?
             <span class="block text-slate-500 font-bold mt-2">වැරැද්ද ඔබේ නොවේ — පරණ කටපාඩම් ක්‍රමයේය.</span>
           </h1>
 
-          <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
+          <p class="hero-enter hero-delay-2 text-slate-600 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
             ව්‍යාකරණ නීති කටපාඩම් කරන සාම්ප්‍රදායික පන්ති වෙනුවට, <strong class="text-navy-900 font-semibold">සති 8ක මතක විද්‍යා පුහුණුව (Cognitive Memory Science)</strong> සහ දිනකට මිනිත්තු 15ක <strong class="text-navy-900 font-semibold">AI Speaking Partner</strong> හරහා සිංහලෙන් පරිවර්තනය නොකර චතුර ලෙස කතා කරන්න.
           </p>
 
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 mb-8">
-            <button onclick="openModal()" class="bg-navy-900 hover:bg-navy-800 text-white font-semibold px-7 py-3.5 rounded-xl text-sm sm:text-base transition shadow-sm text-center">
-              ජනවාරි 21 Free Masterclass වෙන්කරගන්න →
+          <div class="hero-enter hero-delay-3 flex flex-col sm:flex-row sm:items-center gap-3.5 mb-8">
+            <button onclick="openModal()" class="group btn-sheen bg-navy-900 hover:bg-navy-800 text-white font-semibold px-7 py-3.5 rounded-xl text-sm sm:text-base transition-all duration-300 shadow-sm hover:shadow-lg inline-flex items-center justify-center gap-2">
+              <span>ජනවාරි 21 Free Masterclass වෙන්කරගන්න</span>
+              <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
             </button>
             <a href="https://wa.me/94788874444?text=Hi%20Lexora%2C%20I%20would%20like%20details%20about%20the%20Jan%2021%20Free%20Masterclass." target="_blank" rel="noopener"
-               class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 font-semibold px-6 py-3.5 rounded-xl text-sm sm:text-base transition">
+               class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 hover:border-navy-900/40 font-semibold px-6 py-3.5 rounded-xl text-sm sm:text-base transition-all duration-300">
               WhatsApp හරහා විමසන්න
             </a>
           </div>
 
-          <!-- Quiet Trust Strip -->
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-500 pt-2 border-t border-slate-200/80">
+          <!-- Trust Strip -->
+          <div class="hero-enter hero-delay-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-500 pt-3 border-t border-slate-200/80">
             <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
               සති 8ක සජීවී පුහුණුව
@@ -148,9 +294,9 @@
           </div>
         </div>
 
-        <!-- Right: Focused Executive Program Card (Replaces cluttered mockups & duplicate date boxes) -->
-        <div class="lg:col-span-5">
-          <div class="bg-navy-900 text-white rounded-2xl p-7 sm:p-8 shadow-xl border border-navy-800">
+        <!-- Right: Executive Masterclass Card -->
+        <div class="lg:col-span-5 hero-enter hero-delay-3">
+          <div class="hover-lift bg-navy-900 text-white rounded-2xl p-7 sm:p-8 shadow-xl border border-navy-800 hover:shadow-2xl">
             <div class="flex items-center justify-between pb-5 mb-5 border-b border-white/10">
               <div>
                 <p class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">නොමිලේ හඳුන්වාදීමේ සැසිය</p>
@@ -183,8 +329,9 @@
               </div>
             </dl>
 
-            <button onclick="openModal()" class="mt-6 w-full bg-gold-400 hover:bg-gold-500 text-navy-950 font-bold py-3.5 px-5 rounded-xl text-sm transition">
-              නොමිලේ ආසනය වෙන්කරගන්න →
+            <button onclick="openModal()" class="group btn-sheen mt-6 w-full bg-gold-400 hover:bg-gold-500 text-navy-950 font-bold py-3.5 px-5 rounded-xl text-sm transition-all duration-300 inline-flex items-center justify-center gap-1.5">
+              <span>නොමිලේ ආසනය වෙන්කරගන්න</span>
+              <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
             </button>
             <p class="text-[11px] text-slate-400 text-center mt-3">
               පළමුව නොමිලේ සැසියට සහභාගී වී ක්‍රමවේදය අත්විඳීමෙන් පසු පාඨමාලාව තීරණය කරන්න.
@@ -196,7 +343,7 @@
     </div>
   </section>
 
-  <!-- 3. WHY OLD METHODS FAIL (Clean 2-Column Editorial Contrast) -->
+  <!-- 3. WHY OLD METHODS FAIL -->
   <section class="py-20 sm:py-24 bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl mb-12 reveal">
@@ -209,9 +356,9 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Traditional Approach -->
-        <div class="rounded-2xl border border-slate-200 bg-surface p-7 sm:p-8">
+        <div class="reveal reveal-delay-1 hover-lift rounded-2xl border border-slate-200 bg-surface p-7 sm:p-8 hover:shadow-md">
           <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
             <h3 class="font-heading font-bold text-lg text-slate-700">සාම්ප්‍රදායික පන්ති සහ දිගු පාඨමාලා</h3>
             <span class="text-xs font-medium text-slate-500">වසර 1–2 • රු. 50,000+</span>
@@ -237,7 +384,7 @@
         </div>
 
         <!-- Lexora Approach -->
-        <div class="rounded-2xl border-2 border-navy-900 bg-white p-7 sm:p-8 shadow-sm">
+        <div class="reveal reveal-delay-2 hover-lift rounded-2xl border-2 border-navy-900 bg-white p-7 sm:p-8 shadow-sm hover:shadow-xl">
           <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
             <h3 class="font-heading font-bold text-lg text-navy-900">Lexora මතක විද්‍යා ක්‍රමවේදය</h3>
             <span class="text-xs font-semibold text-gold-600 bg-gold-50 px-2.5 py-1 rounded-md">සති 8 + AI Tutor</span>
@@ -265,7 +412,7 @@
     </div>
   </section>
 
-  <!-- 4. INTERACTIVE DEMO & 4 SCIENTIFIC PILLARS -->
+  <!-- 4. INTERACTIVE DEMO (WITH SLIDING TAB & CHIP ANIMATIONS) + 4 PILLARS -->
   <section id="method" class="py-20 sm:py-24 bg-surface border-y border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -281,21 +428,22 @@
               ව්‍යාකරණ නීති 50ක් මතක තබා ගැනීම වෙනුවට, <strong class="text-navy-900">Time → Subject → Action → Object</strong> සැකිල්ල ක්‍රියා කරන ආකාරය පහත ක්ලික් කර බලන්න:
             </p>
 
-            <!-- Tactile Segmented Control -->
-            <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-xl mb-6">
-              <button onclick="showPattern(1)" id="pat-btn-1" class="bg-navy-900 text-white font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition shadow-sm">
+            <!-- Smooth Sliding Segmented Control -->
+            <div class="relative grid grid-cols-3 bg-slate-100 p-1.5 rounded-xl mb-6">
+              <div id="tab-indicator" class="tab-slider absolute top-1.5 bottom-1.5 left-1.5 w-[calc(33.333%-4px)] bg-navy-900 rounded-lg shadow-sm"></div>
+              <button onclick="showPattern(1)" id="pat-btn-1" class="relative z-10 text-white font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition-colors duration-200">
                 1. Past Pattern
               </button>
-              <button onclick="showPattern(2)" id="pat-btn-2" class="text-slate-600 hover:text-navy-900 font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition">
+              <button onclick="showPattern(2)" id="pat-btn-2" class="relative z-10 text-slate-600 hover:text-navy-900 font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition-colors duration-200">
                 2. Present Action
               </button>
-              <button onclick="showPattern(3)" id="pat-btn-3" class="text-slate-600 hover:text-navy-900 font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition">
+              <button onclick="showPattern(3)" id="pat-btn-3" class="relative z-10 text-slate-600 hover:text-navy-900 font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition-colors duration-200">
                 3. Future Plan
               </button>
             </div>
 
-            <!-- Interactive Sentence Output -->
-            <div id="pattern-output" class="bg-surface rounded-xl p-5 sm:p-6 border border-slate-200">
+            <!-- Interactive Animated Sentence Output -->
+            <div id="pattern-output" class="bg-surface rounded-xl p-5 sm:p-6 border border-slate-200 min-h-[168px]">
               <p class="text-xs font-bold uppercase tracking-wider text-gold-600 mb-3">Sentence Skeleton — අතීත රටාව</p>
               <div class="flex flex-wrap items-center gap-2 mb-4 font-heading font-bold text-sm sm:text-base text-navy-900">
                 <span class="bg-white border border-slate-300 px-3 py-1.5 rounded-lg">Yesterday</span>
@@ -313,40 +461,40 @@
           </div>
         </div>
 
-        <!-- Right: 4 Clean Scientific Pillars (Consistent Typography, Zero Cluttered Boxes) -->
-        <div class="lg:col-span-6 reveal">
+        <!-- Right: 4 Scientific Pillars -->
+        <div class="lg:col-span-6 reveal reveal-delay-1">
           <p class="text-xs font-bold uppercase tracking-widest text-gold-600 mb-2">Memory Science Framework</p>
           <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-navy-900 mb-8">
             ඔබේ මොළය ඉංග්‍රීසි භාෂාවට සුසර කරන විද්‍යාත්මක පියවර 4
           </h2>
 
           <div class="divide-y divide-slate-200 border-t border-slate-200">
-            <div class="py-5 flex gap-4">
-              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5">01</span>
+            <div class="py-5 flex gap-4 group">
+              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5 transition-transform duration-300 group-hover:translate-x-0.5">01</span>
               <div>
                 <h4 class="font-heading font-bold text-base text-navy-900">Pattern-Lock & Sentence Skeleton</h4>
                 <p class="text-sm text-slate-600 mt-1 leading-relaxed">ව්‍යාකරණ සූත්‍ර කටපාඩම් කිරීම වෙනුවට ක්ෂණිකව කතා කළ හැකි වාක්‍ය ආකෘති මොළයේ ස්ථිරව තැන්පත් කරයි.</p>
               </div>
             </div>
 
-            <div class="py-5 flex gap-4">
-              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5">02</span>
+            <div class="py-5 flex gap-4 group">
+              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5 transition-transform duration-300 group-hover:translate-x-0.5">02</span>
               <div>
                 <h4 class="font-heading font-bold text-base text-navy-900">Advanced Memory Encoding</h4>
                 <p class="text-sm text-slate-600 mt-1 leading-relaxed">7 Sound Families සහ චිත්තරූප කතන්දර හරහා අමාරු වචන කිසිදා අමතක නොවන ලෙස දිගුකාලීන මතකයට ඇතුළත් කරයි.</p>
               </div>
             </div>
 
-            <div class="py-5 flex gap-4">
-              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5">03</span>
+            <div class="py-5 flex gap-4 group">
+              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5 transition-transform duration-300 group-hover:translate-x-0.5">03</span>
               <div>
                 <h4 class="font-heading font-bold text-base text-navy-900">The Zero-Translation Rule</h4>
                 <p class="text-sm text-slate-600 mt-1 leading-relaxed">සිංහලෙන් සිතා ඉංග්‍රීසියට පරිවර්තනය කිරීමේ ප්‍රමාදය නවත්වා සෘජුවම ඉංග්‍රීසියෙන් සිතා කතා කිරීමට හුරු කරවයි.</p>
               </div>
             </div>
 
-            <div class="py-5 flex gap-4">
-              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5">04</span>
+            <div class="py-5 flex gap-4 group">
+              <span class="font-heading font-bold text-sm text-gold-600 pt-0.5 transition-transform duration-300 group-hover:translate-x-0.5">04</span>
               <div>
                 <h4 class="font-heading font-bold text-base text-navy-900">Spaced Recall Practice</h4>
                 <p class="text-sm text-slate-600 mt-1 leading-relaxed">මොළයේ අමතක වීමේ වක්‍රය (Forgetting Curve) පරාජය කරමින් නිසි කාල පරතරයන් තුළ වචන නැවත සිහිපත් කරවයි.</p>
@@ -359,11 +507,11 @@
     </div>
   </section>
 
-  <!-- 5. LEXORA AI SPEAKING PARTNER (Dark Contrast Showcase) -->
+  <!-- 5. LEXORA AI SPEAKING PARTNER -->
   <section id="ai-partner" class="py-20 sm:py-24 bg-navy-900 text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-14 reveal">
-        <div class="lg:col-span-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-14">
+        <div class="lg:col-span-7 reveal">
           <p class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-3">ශ්‍රී ලංකාවේ පාඨමාලාවක් සමඟ ලැබෙන ප්‍රථම AI පුහුණුකරු</p>
           <h2 class="font-heading font-extrabold text-2xl sm:text-4xl leading-tight mb-4">
             සතියේ පැය 2ක පන්තියට අමතරව, දිනපතා මිනිත්තු 15ක් කතා කිරීමට ඔබේම AI Tutor.
@@ -373,9 +521,9 @@
           </p>
         </div>
 
-        <!-- Clean Sample Progress Report Preview (Honest & Product-Focused) -->
-        <div class="lg:col-span-5">
-          <div class="bg-navy-950/90 border border-white/10 rounded-2xl p-6">
+        <!-- Sample Progress Report Preview -->
+        <div class="lg:col-span-5 reveal reveal-delay-1">
+          <div class="hover-lift bg-navy-950/90 border border-white/10 hover:border-gold-400/40 rounded-2xl p-6">
             <div class="flex items-center justify-between border-b border-white/10 pb-3.5 mb-4">
               <span class="text-xs font-semibold text-slate-300">Weekly AI Fluency Report</span>
               <span class="text-[11px] text-slate-400 bg-white/5 px-2.5 py-0.5 rounded">Sample Preview</span>
@@ -398,9 +546,9 @@
         </div>
       </div>
 
-      <!-- 3 Clean Capabilities -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
-        <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-7">
+      <!-- 3 Staggered Capability Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="reveal reveal-delay-1 hover-lift bg-white/[0.03] border border-white/10 hover:border-gold-400/40 rounded-2xl p-6 sm:p-7">
           <div class="w-10 h-10 rounded-lg bg-gold-400/15 text-gold-400 flex items-center justify-center mb-5">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
           </div>
@@ -410,7 +558,7 @@
           </p>
         </div>
 
-        <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-7">
+        <div class="reveal reveal-delay-2 hover-lift bg-white/[0.03] border border-white/10 hover:border-gold-400/40 rounded-2xl p-6 sm:p-7">
           <div class="w-10 h-10 rounded-lg bg-gold-400/15 text-gold-400 flex items-center justify-center mb-5">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
@@ -420,7 +568,7 @@
           </p>
         </div>
 
-        <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-7">
+        <div class="reveal reveal-delay-3 hover-lift bg-white/[0.03] border border-white/10 hover:border-gold-400/40 rounded-2xl p-6 sm:p-7">
           <div class="w-10 h-10 rounded-lg bg-gold-400/15 text-gold-400 flex items-center justify-center mb-5">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
           </div>
@@ -433,7 +581,7 @@
     </div>
   </section>
 
-  <!-- 6. 8-WEEK CURRICULUM ROADMAP (Clean Editorial Syllabus, No Card Soup) -->
+  <!-- 6. 8-WEEK CURRICULUM ROADMAP -->
   <section id="curriculum" class="py-20 sm:py-24 bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl mb-14 reveal">
@@ -446,31 +594,31 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 divide-y md:divide-y-0 reveal">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 divide-y md:divide-y-0">
         <!-- Weeks 1-4 -->
-        <div class="divide-y divide-slate-200 border-t border-slate-200">
-          <div class="py-5 flex gap-5">
+        <div class="reveal reveal-delay-1 divide-y divide-slate-200 border-t border-slate-200">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 01</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">Memory Science Foundation</h3>
               <p class="text-sm text-slate-600 mt-1">Sentence Skeleton, Chain Method සහ මූලික කථන බිය ඉවත් කිරීම.</p>
             </div>
           </div>
-          <div class="py-5 flex gap-5">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 02</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">Present Action & Video Camera Rule</h3>
               <p class="text-sm text-slate-600 mt-1">එදිනෙදා ක්‍රියාවන් සහ වර්තමාන කාල වාක්‍ය පැටලීමකින් තොරව හැසිරවීම.</p>
             </div>
           </div>
-          <div class="py-5 flex gap-5">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 03</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">The Future Ladder</h3>
               <p class="text-sm text-slate-600 mt-1">අනාගත බලාපොරොත්තු (Desire), සැලසුම් (Plan) සහ හමුවීම් (Appointment) නිවැරදිව ප්‍රකාශ කිරීම.</p>
             </div>
           </div>
-          <div class="py-5 flex gap-5 border-b border-slate-200">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 border-b border-slate-200 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 04</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">Workplace & Polite Upgrades</h3>
@@ -480,29 +628,29 @@
         </div>
 
         <!-- Weeks 5-8 -->
-        <div class="divide-y divide-slate-200 md:border-t border-slate-200">
-          <div class="py-5 flex gap-5">
+        <div class="reveal reveal-delay-2 divide-y divide-slate-200 md:border-t border-slate-200">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 05</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">Tech Vocab & Frequency Ladder</h3>
               <p class="text-sm text-slate-600 mt-1">නවීන ප්‍රවණතා සහ වචන පවුල් (Word Families) දිගුකාලීන මතකයේ රඳවා ගැනීම.</p>
             </div>
           </div>
-          <div class="py-5 flex gap-5">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 06</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">7 Sound Families (Past Mastery)</h3>
               <p class="text-sm text-slate-600 mt-1">Irregular Verbs කටපාඩම් නොකර ශබ්ද පවුල් 7ක් හරහා අතීත කාලය ජය ගැනීම.</p>
             </div>
           </div>
-          <div class="py-5 flex gap-5">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 07</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">Interview & Presentation Confidence</h3>
               <p class="text-sm text-slate-600 mt-1">රැකියා සම්මුඛ සාකච්ඡා සහ විශ්වවිද්‍යාල ප්‍රසන්ටේෂන් සඳහා Cognitive Connectors.</p>
             </div>
           </div>
-          <div class="py-5 flex gap-5 border-b border-slate-200">
+          <div class="py-5 px-3 -mx-3 rounded-xl flex gap-5 border-b border-slate-200 transition-colors duration-200 hover:bg-surface">
             <span class="font-heading font-bold text-xs uppercase tracking-wider text-gold-600 w-16 flex-shrink-0 pt-1">Week 08</span>
             <div>
               <h3 class="font-heading font-bold text-base text-navy-900">The Speaking Marathon</h3>
@@ -520,16 +668,12 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div class="md:col-span-4 text-center md:text-left">
-            <!--
-              HOW TO ADD YOUR REAL PHOTO:
-              Upload a clean headshot named "founder.jpg" to your GitHub repo's root folder.
-              It will automatically replace the YK initials below.
-            -->
-            <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto md:mx-0 rounded-2xl overflow-hidden bg-navy-900 border border-slate-200 flex items-center justify-center">
+            <!-- Upload "founder.jpg" to your GitHub root folder to display your headshot -->
+            <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto md:mx-0 rounded-2xl overflow-hidden bg-navy-900 border border-slate-200 flex items-center justify-center shadow-sm">
               <img
                 src="founder.jpg"
                 alt="Yasas Kulasekara — Founder & Lead Instructor"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                 onerror="this.style.display='none'; document.getElementById('founder-fallback').style.display='flex';"
               />
               <div id="founder-fallback" class="hidden w-full h-full items-center justify-center text-gold-400 font-heading font-extrabold text-3xl tracking-wider">
@@ -569,7 +713,7 @@
         </h2>
       </div>
 
-      <div class="rounded-3xl bg-navy-900 text-white p-8 sm:p-12 shadow-xl border border-navy-800">
+      <div class="hover-lift rounded-3xl bg-navy-900 text-white p-8 sm:p-12 shadow-xl border border-navy-800 hover:shadow-2xl">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/10">
           <div>
             <span class="inline-block text-xs font-bold uppercase tracking-wider bg-gold-400 text-navy-950 px-3 py-1 rounded-md mb-3">
@@ -617,11 +761,12 @@
         </ul>
 
         <div class="pt-8 text-center">
-          <button onclick="openModal()" class="w-full sm:w-auto bg-gold-400 hover:bg-gold-500 text-navy-950 font-bold px-10 py-4 rounded-xl text-base transition">
-            ජනවාරි 21 Free Masterclass ආසනය වෙන්කරගන්න →
+          <button onclick="openModal()" class="group btn-sheen w-full sm:w-auto bg-gold-400 hover:bg-gold-500 text-navy-950 font-bold px-10 py-4 rounded-xl text-base transition-all duration-300 inline-flex items-center justify-center gap-2">
+            <span>ජනවාරි 21 Free Masterclass ආසනය වෙන්කරගන්න</span>
+            <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
           </button>
 
-          <!-- Clean Guarantee Notice -->
+          <!-- Guarantee Notice -->
           <div class="mt-6 bg-white/5 border border-white/10 rounded-xl p-4 text-left text-xs text-slate-300 leading-relaxed flex gap-3 items-start">
             <svg class="w-5 h-5 text-gold-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
             <div>
@@ -644,42 +789,42 @@
       </div>
 
       <div class="space-y-3">
-        <details class="group bg-white border border-slate-200 rounded-xl p-5 cursor-pointer">
+        <details class="group bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 cursor-pointer transition-colors">
           <summary class="flex items-center justify-between font-heading font-bold text-sm sm:text-base text-navy-900 list-none">
             <span>මට ඉංග්‍රීසි මූලික දැනුම අඩුයි. මේ පාඨමාලාවට සම්බන්ධ විය හැකිද?</span>
-            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-300 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+          <p class="faq-answer text-sm text-slate-600 mt-3 leading-relaxed">
             ඔව්. පාසලේදී ඉංග්‍රීසි ඉගෙන ගෙන ඇති නමුත් කතා කිරීමට චකිතයක් ඇති Post-A/L සිසුන්, විශ්වවිද්‍යාල සිසුන් සහ රැකියා අපේක්ෂිතයන් වෙනුවෙන්ම මෙය නිර්මාණය කර ඇත. පැහැදිලි කිරීම් සරලව සිංහලෙන් සහ ඉංග්‍රීසියෙන් සිදු කෙරේ.
           </p>
         </details>
 
-        <details class="group bg-white border border-slate-200 rounded-xl p-5 cursor-pointer">
+        <details class="group bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 cursor-pointer transition-colors">
           <summary class="flex items-center justify-between font-heading font-bold text-sm sm:text-base text-navy-900 list-none">
             <span>ජනවාරි 21 Masterclass එක සැබැවින්ම නොමිලේද?</span>
-            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-300 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+          <p class="faq-answer text-sm text-slate-600 mt-3 leading-relaxed">
             ඔව්, 100%ක් නොමිලේ. එදින සජීවීව The Pattern-Lock ක්‍රමවේදය අත්හදා බැලීමට ඔබට අවස්ථාව ලැබෙන අතර, සති 8 පාඨමාලාවට සම්බන්ධ වීම පිළිබඳව එයින් පසු තීරණය කළ හැක.
           </p>
         </details>
 
-        <details class="group bg-white border border-slate-200 rounded-xl p-5 cursor-pointer">
+        <details class="group bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 cursor-pointer transition-colors">
           <summary class="flex items-center justify-between font-heading font-bold text-sm sm:text-base text-navy-900 list-none">
             <span>රු. 15,000 පාඨමාලා ගාස්තුව වාරික වශයෙන් ගෙවිය හැකිද?</span>
-            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-300 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+          <p class="faq-answer text-sm text-slate-600 mt-3 leading-relaxed">
             ඔව්. 2027 ජනවාරි කණ්ඩායම සඳහා රු. 15,000 ශිෂ්‍යත්ව ගාස්තුව වාරික දෙකකින් (2 Installments) ගෙවීමේ පහසුකම ලබා දී ඇත.
           </p>
         </details>
 
-        <details class="group bg-white border border-slate-200 rounded-xl p-5 cursor-pointer">
+        <details class="group bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 cursor-pointer transition-colors">
           <summary class="flex items-center justify-between font-heading font-bold text-sm sm:text-base text-navy-900 list-none">
             <span>AI Speaking Partner දුරකථනයෙන් භාවිතා කළ හැකිද?</span>
-            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform duration-300 flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+          <p class="faq-answer text-sm text-slate-600 mt-3 leading-relaxed">
             ඔව්. ඔබේ ස්මාර්ට් ජංගම දුරකථනයෙන් හෝ පරිගණකයෙන් ඕනෑම වේලාවක දිනකට මිනිත්තු 15ක් කථන පුහුණුව සිදු කළ හැක.
           </p>
         </details>
@@ -687,13 +832,21 @@
     </div>
   </section>
 
-  <!-- 10. CLEAN FOOTER -->
+  <!-- 10. CLEAN FOOTER WITH LOGO -->
   <footer class="bg-navy-950 text-slate-400 py-12 border-t border-white/10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 text-xs">
-      <div>
-        <div class="font-heading font-bold text-white text-sm tracking-wide">LEXORA ENGLISH ACADEMY</div>
-        <p class="mt-1.5 text-slate-400">© 2026–2027 Lexora English Academy. All Rights Reserved.</p>
-        <p class="mt-1 text-slate-500">Sri Lanka PDPA (Act No. 9 of 2022) Compliant Student Data Handling.</p>
+      <div class="flex items-start gap-3.5">
+        <img
+          src="logo.png"
+          alt="Lexora English Academy"
+          class="h-10 w-auto object-contain rounded bg-white/95 p-1"
+          onerror="this.style.display='none';"
+        />
+        <div>
+          <div class="font-heading font-bold text-white text-sm tracking-wide">LEXORA ENGLISH ACADEMY</div>
+          <p class="mt-1 text-slate-400">© 2026–2027 Lexora English Academy. All Rights Reserved.</p>
+          <p class="mt-1 text-slate-500">Sri Lanka PDPA (Act No. 9 of 2022) Compliant Student Data Handling.</p>
+        </div>
       </div>
       <div class="sm:text-right space-y-1.5">
         <a href="https://wa.me/94788874444" target="_blank" rel="noopener" class="text-gold-400 font-semibold text-sm hover:underline block">
@@ -704,20 +857,20 @@
     </div>
   </footer>
 
-  <!-- SUBTLE FLOATING WHATSAPP BUTTON -->
+  <!-- FLOATING WHATSAPP BUTTON -->
   <a href="https://wa.me/94788874444?text=Hi%20Lexora%2C%20I%20want%20to%20register%20for%20the%20Jan%2021%20Free%20Masterclass"
      target="_blank" rel="noopener"
      aria-label="WhatsApp හරහා සම්බන්ධ වන්න"
-     class="fixed bottom-5 right-5 z-40 w-13 h-13 p-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg transition transform hover:scale-105">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+     class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
     </svg>
   </a>
 
-  <!-- REGISTRATION MODAL (Lead Qualification + WhatsApp Handoff) -->
-  <div id="reg-modal" onclick="handleBackdropClick(event)" class="fixed inset-0 bg-navy-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
-      <button onclick="closeModal()" aria-label="Close modal" class="absolute top-5 right-5 text-slate-400 hover:text-navy-900 transition">
+  <!-- SMOOTH ANIMATED REGISTRATION MODAL -->
+  <div id="reg-modal" onclick="handleBackdropClick(event)" class="fixed inset-0 bg-navy-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="reg-modal-card" class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+      <button onclick="closeModal()" aria-label="Close modal" class="absolute top-5 right-5 text-slate-400 hover:text-navy-900 transition-colors">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
@@ -759,15 +912,32 @@
           <span>ජනවාරි 21 Masterclass මතක් කිරීම් සහ Zoom Link එක WhatsApp හරහා ලබා ගැනීමට මම එකඟ වෙමි.</span>
         </label>
 
-        <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-semibold py-3.5 rounded-xl text-sm transition mt-2">
-          WhatsApp හරහා ආසනය තහවුරු කරන්න →
+        <button type="submit" class="group btn-sheen w-full bg-navy-900 hover:bg-navy-800 text-white font-semibold py-3.5 rounded-xl text-sm transition-all duration-300 mt-2 inline-flex items-center justify-center gap-1.5">
+          <span>WhatsApp හරහා ආසනය තහවුරු කරන්න</span>
+          <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
         </button>
       </form>
     </div>
   </div>
 
   <script>
-    // Interactive Sentence Skeleton Demo
+    // 1. Top Scroll Progress Bar & Sticky Header Shadow
+    const progressBar = document.getElementById('scroll-progress');
+    const header = document.getElementById('main-header');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = progress + '%';
+
+      if (scrollTop > 16) {
+        header.classList.add('shadow-md');
+      } else {
+        header.classList.remove('shadow-md');
+      }
+    }, { passive: true });
+
+    // 2. Interactive Sentence Skeleton Demo (Sliding Tab + Staggered Chip Reveal)
     const patterns = {
       1: {
         label: 'Sentence Skeleton — අතීත රටාව',
@@ -792,62 +962,66 @@
     function showPattern(id) {
       const p = patterns[id];
       const box = document.getElementById('pattern-output');
+      const indicator = document.getElementById('tab-indicator');
+
+      // Glide the dark pill behind the selected tab
+      indicator.style.transform = `translateX(${(id - 1) * 100}%)`;
+
       const chips = p.parts.map((part, idx) => {
         const isHighlight = idx === p.highlightIndex;
         const style = isHighlight
-          ? 'bg-gold-50 border border-gold-400/50 text-navy-900 px-3 py-1.5 rounded-lg'
-          : 'bg-white border border-slate-300 px-3 py-1.5 rounded-lg';
-        const arrow = idx < p.parts.length - 1 ? '<span class="text-slate-400">→</span>' : '';
-        return `<span class="${style}">${part}</span>${arrow}`;
+          ? 'chip-animate bg-gold-50 border border-gold-400/50 text-navy-900 px-3 py-1.5 rounded-lg'
+          : 'chip-animate bg-white border border-slate-300 px-3 py-1.5 rounded-lg';
+        const delay = `style="animation-delay:${idx * 0.07}s"`;
+        const arrow = idx < p.parts.length - 1
+          ? `<span class="chip-animate text-slate-400" style="animation-delay:${idx * 0.07 + 0.03}s">→</span>`
+          : '';
+        return `<span class="${style}" ${delay}>${part}</span>${arrow}`;
       }).join('');
 
       box.innerHTML = `
-        <p class="text-xs font-bold uppercase tracking-wider text-gold-600 mb-3">${p.label}</p>
+        <p class="chip-animate text-xs font-bold uppercase tracking-wider text-gold-600 mb-3">${p.label}</p>
         <div class="flex flex-wrap items-center gap-2 mb-4 font-heading font-bold text-sm sm:text-base text-navy-900">${chips}</div>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${p.desc}</p>
+        <p class="chip-animate text-xs sm:text-sm text-slate-600 leading-relaxed" style="animation-delay:0.25s">${p.desc}</p>
       `;
 
       [1, 2, 3].forEach(n => {
         const btn = document.getElementById('pat-btn-' + n);
         btn.className = (n === id)
-          ? 'bg-navy-900 text-white font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition shadow-sm'
-          : 'text-slate-600 hover:text-navy-900 font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition';
+          ? 'relative z-10 text-white font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition-colors duration-200'
+          : 'relative z-10 text-slate-600 hover:text-navy-900 font-semibold text-xs sm:text-sm py-2.5 px-2 rounded-lg transition-colors duration-200';
       });
     }
 
-    // Modal Controls
+    // 3. Smooth Modal Controls
     const modal = document.getElementById('reg-modal');
     function openModal() {
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
     function closeModal() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.remove('open');
       document.body.style.overflow = '';
     }
     function handleBackdropClick(e) {
       if (e.target === modal) closeModal();
     }
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
     });
 
-    // Pre-Frame WhatsApp Redirect
+    // 4. Pre-Frame WhatsApp Redirect
     function submitPreFrame(e) {
       e.preventDefault();
       const name = document.getElementById('student-name').value.trim();
       const seg = document.getElementById('student-segment').value;
       const pain = document.getElementById('student-pain').value;
-
-      // Optional: Add a Google Apps Script fetch() call here later to log leads to a Google Sheet before WhatsApp opens.
       const msg = `Hi Lexora! මම ${name} (${seg}). මගේ ප්‍රධාන ගැටලුව: ${pain}. 2027 ජනවාරි 21 Free Masterclass එකට සහ රු. 15,000 ශිෂ්‍යත්ව දීමනාවට මාව ලියාපදිංචි කරන්න.`;
       window.open(`https://wa.me/94788874444?text=${encodeURIComponent(msg)}`, '_blank');
       closeModal();
     }
 
-    // Subtle Scroll Reveal
+    // 5. Smooth Scroll Reveal Observer
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -855,7 +1029,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
 </body>
